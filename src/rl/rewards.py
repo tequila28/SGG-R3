@@ -320,7 +320,11 @@ class FineGrainedReward:
         predicate_embeddings = self.model.encode(all_predicates)
         triplet_similarity = self.model.similarity(triplet_embeddings, triplet_embeddings)
         predicate_similarity = self.model.similarity(predicate_embeddings, predicate_embeddings)
-        gt_similarities = np.array(triplet_similarity[0][1:] * predicate_similarity[0][1:])
+        # A semantically opposed triplet or predicate must not penalize the sample.
+        gt_similarities = np.maximum(
+            0.0,
+            np.array(triplet_similarity[0][1:] * predicate_similarity[0][1:]),
+        )
         best_similarity = float(np.max(gt_similarities))
 
         stats = {
